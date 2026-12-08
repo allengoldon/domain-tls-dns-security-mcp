@@ -1,0 +1,22 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Domain TLS/SSL, DNS & Security Headers Radar Output",
+  "type": "object",
+  "properties": {
+    "summary": {
+      "type": "string",
+      "title": "Run Summary (JSON)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/OUTPUT"
+    },
+    "brief": {
+      "type": "string",
+      "title": "Security Posture Brief (Markdown)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SECURITY_POSTURE_BRIEF.md"
+    },
+    "findings": {
+      "type": "string",
+      "title": "Domain Security Audit Dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

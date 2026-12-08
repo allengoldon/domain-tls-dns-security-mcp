@@ -1,0 +1,118 @@
+{
+  "title": "Domain TLS/SSL, DNS & Security Headers Radar Input",
+  "description": "Batch inspect public domains for TLS/SSL certificates, DNS-over-HTTPS security records (SPF, DMARC, DKIM, BIMI, CAA, MX), and HTTP security response headers.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Public Domains to Audit",
+      "type": "array",
+      "description": "List of public domain names or HTTPS URLs to audit (max 100 domains per run). Private/loopback/internal domains and raw IP literals are blocked by SSRF policy.",
+      "editor": "stringList",
+      "default": [
+        "cloudflare.com",
+        "github.com",
+        "example.com"
+      ],
+      "prefill": [
+        "cloudflare.com",
+        "github.com",
+        "example.com"
+      ]
+    },
+    "dohProvider": {
+      "title": "DNS-over-HTTPS Provider",
+      "type": "string",
+      "description": "Primary DoH JSON resolver with automatic failover: cloudflare (cloudflare-dns.com) or google (dns.google).",
+      "editor": "select",
+      "enum": [
+        "cloudflare",
+        "google"
+      ],
+      "default": "cloudflare"
+    },
+    "dkimSelectors": {
+      "title": "DKIM Selectors to Probe",
+      "type": "array",
+      "description": "Common DKIM selector prefixes (<selector>._domainkey.<domain>) checked via DoH TXT lookup (max 10 selectors).",
+      "editor": "stringList",
+      "default": [
+        "google",
+        "selector1",
+        "selector2",
+        "default",
+        "k1",
+        "s1",
+        "dkim"
+      ],
+      "prefill": [
+        "google",
+        "selector1",
+        "selector2",
+        "default",
+        "k1",
+        "s1",
+        "dkim"
+      ]
+    },
+    "checkTls": {
+      "title": "Inspect TLS/SSL Socket & Certificate",
+      "type": "boolean",
+      "description": "Connect to port 443 over SSRF-pinned TLS socket to inspect certificate chain trust, expiry days, SANs, TLS version, and cipher suite.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "checkDns": {
+      "title": "Inspect DoH DNS Security Records",
+      "type": "boolean",
+      "description": "Query A, AAAA, MX, TXT (SPF/DMARC/DKIM/BIMI), CAA, and DNSSEC AD via official DoH JSON endpoints.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "checkHttpHeaders": {
+      "title": "Inspect HTTP Security Response Headers",
+      "type": "boolean",
+      "description": "Fetch HTTPS response headers over SSRF-pinned socket to score HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, and Permissions-Policy.",
+      "editor": "checkbox",
+      "default": true
+    },
+    "expiryWarningDays": {
+      "title": "Certificate Expiry Warning Threshold (Days)",
+      "type": "integer",
+      "description": "Flag certificates expiring within this many days as a warning (1-180 days).",
+      "editor": "number",
+      "default": 30,
+      "prefill": 30,
+      "minimum": 1,
+      "maximum": 180
+    },
+    "maxConcurrency": {
+      "title": "Max Concurrent Domain Probes",
+      "type": "integer",
+      "description": "Parallel worker threads for batch domain inspection (1-10).",
+      "editor": "number",
+      "default": 4,
+      "prefill": 4,
+      "minimum": 1,
+      "maximum": 10
+    },
+    "timeoutSeconds": {
+      "title": "Network Timeout (Seconds)",
+      "type": "number",
+      "description": "Per-probe socket/DoH timeout in seconds (2-30).",
+      "editor": "number",
+      "default": 10,
+      "minimum": 2,
+      "maximum": 30
+    },
+    "maxBudgetCents": {
+      "title": "Optional Budget Cap (USD Cents)",
+      "type": "integer",
+      "description": "Optional soft budget cap in US cents (e.g., 25 means $0.25). Leave at 0 to inherit Apify platform spending limits.",
+      "editor": "number",
+      "default": 0,
+      "minimum": 0
+    }
+  },
+  "required": []
+}

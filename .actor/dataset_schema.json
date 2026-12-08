@@ -1,0 +1,98 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Domain TLS, DNS & Security Header Posture",
+      "transformation": {
+        "fields": [
+          "domain",
+          "security_score",
+          "grade",
+          "risk_tier",
+          "tls_chain_verified",
+          "tls_days_remaining",
+          "tls_version",
+          "tls_cipher_suite",
+          "spf_policy",
+          "dmarc_policy",
+          "dkim_found",
+          "bimi_present",
+          "caa_present",
+          "hsts_present",
+          "csp_present",
+          "top_issue"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": {
+            "label": "Domain",
+            "format": "text"
+          },
+          "security_score": {
+            "label": "Score (0-100)",
+            "format": "number"
+          },
+          "grade": {
+            "label": "Grade",
+            "format": "text"
+          },
+          "risk_tier": {
+            "label": "Risk Tier",
+            "format": "text"
+          },
+          "tls_chain_verified": {
+            "label": "TLS Trusted",
+            "format": "boolean"
+          },
+          "tls_days_remaining": {
+            "label": "Cert Days Left",
+            "format": "number"
+          },
+          "tls_version": {
+            "label": "TLS Protocol",
+            "format": "text"
+          },
+          "tls_cipher_suite": {
+            "label": "Cipher Suite",
+            "format": "text"
+          },
+          "spf_policy": {
+            "label": "SPF",
+            "format": "text"
+          },
+          "dmarc_policy": {
+            "label": "DMARC",
+            "format": "text"
+          },
+          "dkim_found": {
+            "label": "DKIM",
+            "format": "boolean"
+          },
+          "bimi_present": {
+            "label": "BIMI",
+            "format": "boolean"
+          },
+          "caa_present": {
+            "label": "CAA",
+            "format": "boolean"
+          },
+          "hsts_present": {
+            "label": "HSTS",
+            "format": "boolean"
+          },
+          "csp_present": {
+            "label": "CSP",
+            "format": "boolean"
+          },
+          "top_issue": {
+            "label": "Top Finding",
+            "format": "text"
+          }
+        }
+      }
+    }
+  }
+}

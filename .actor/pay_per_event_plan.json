@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "currency": "USD",
+  "pricingModel": "PAY_PER_EVENT",
+  "events": [
+    {
+      "eventName": "apify-actor-start",
+      "title": "Actor Run Start",
+      "description": "Charged once when a Domain TLS/SSL, DNS & Security Headers audit run initializes.",
+      "priceUsd": 0.005,
+      "priceMicroUsd": 5000
+    },
+    {
+      "eventName": "domain-tls-dns-audited",
+      "title": "Domain TLS, DNS & Headers Audited",
+      "description": "Charged per public domain inspected for TLS certificate chain/expiry/ciphers, DoH DNS security records (SPF/DMARC/DKIM/BIMI/CAA/MX), HTTP security headers, and 0-100 posture score.",
+      "priceUsd": 0.006,
+      "priceMicroUsd": 6000
+    },
+    {
+      "eventName": "security-brief-generated",
+      "title": "Security Posture Brief Generated",
+      "description": "Charged once when the executive SECURITY_POSTURE_BRIEF.md report is compiled.",
+      "priceUsd": 0.005,
+      "priceMicroUsd": 5000
+    }
+  ]
+}

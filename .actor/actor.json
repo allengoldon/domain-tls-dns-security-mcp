@@ -1,0 +1,17 @@
+{
+  "actorSpecification": 1,
+  "name": "domain-tls-dns-security-mcp",
+  "title": "Domain TLS/SSL, DNS (SPF/DMARC/CAA) & Security Headers Radar MCP",
+  "description": "Pure protocol-level Apify Actor and MCP Server for batch auditing public domains across TLS/SSL certificates (expiry, chain trust, cipher suite, SANs), DNS-over-HTTPS security records (SPF, DMARC, DKIM, BIMI, CAA, MX, DNSSEC AD), and HTTP security response headers (HSTS, CSP, XFO, XCTO, Referrer-Policy, Permissions-Policy), producing a 0-100 security posture score and SECURITY_POSTURE_BRIEF.md.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "meta": {
+    "templateId": "python-start"
+  },
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "dockerfile": "../Dockerfile"
+}
