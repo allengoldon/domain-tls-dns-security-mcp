@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "domain-tls-dns-security-mcp"
+version = "0.1.0"
+description = "Protocol-level TLS/SSL X.509 certificate, DoH DNS (SPF/DMARC/DKIM/BIMI/CAA), and HTTP security headers auditor CLI and JSON-RPC 2.0 MCP server."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{name = "DevPulse Labs"}]
+keywords = ["mcp", "model-context-protocol", "tls", "ssl", "dns", "dmarc", "appsec", "apify"]
+dependencies = []
+
+[project.optional-dependencies]
+apify = ["apify>=2.0.0,<5.0.0"]
+
+[project.urls]
+Homepage = "https://apify.com/devpulse_labs/domain-tls-dns-security-mcp"
+Repository = "https://github.com/allengoldon/domain-tls-dns-security-mcp"
+
+[project.scripts]
+domain-tls-dns-security-mcp = "src.main:main"
+domain-tls-dns-security-mcp-server = "src.mcp_server:run_mcp_stdio"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

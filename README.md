@@ -1,5 +1,7 @@
 # Domain TLS/SSL, DNS (SPF/DMARC/CAA) & Security Headers Radar MCP
 
+**Quick Try (Zero-Clone):** `uvx --from git+https://github.com/allengoldon/domain-tls-dns-security-mcp domain-tls-dns-security-mcp --mcp` *(run `--help` for CLI flags, or `pip install git+https://github.com/allengoldon/domain-tls-dns-security-mcp`)*
+
 Pure protocol-level Apify Actor, standalone Python CLI, and **Model Context Protocol (MCP)** stdio server for auditing public domain security posture across **TLS/SSL certificates**, **DNS-over-HTTPS (DoH) email & CA records**, and **HTTP security response headers**.
 
 Zero web scraping, zero third-party runtime dependencies (Python 3.9+ stdlib only for CLI/MCP), SSRF-hardened DNS-pinned sockets, and deterministic `0–100` security posture scoring with `SECURITY_POSTURE_BRIEF.md`.
@@ -118,8 +120,10 @@ Example MCP client configuration:
 
 ## Hosted Cloud MCP & Companion DevPulse Labs Tools
 
-- **Local Zero-Dependency Stdio MCP (Available Now):** Run immediately with Python 3.9+ stdlib (`python3 -B -m src.main --mcp`) — no API keys or Apify account required.
-- **Apify Store & Hosted MCP Rollout:** Published under [DevPulse Labs (`devpulse_labs`)](https://apify.com/devpulse_labs); once the Store listing completes rollout, the hosted MCP endpoint activates at [`https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp`](https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp).
+- **Run Hosted on Apify Store:** [Apify Actor (`devpulse_labs/domain-tls-dns-security-mcp`)](https://apify.com/devpulse_labs/domain-tls-dns-security-mcp) — Pay-Per-Event pricing with a free tier.
+- **One-Click Hosted MCP Endpoint:** [`https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp`](https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp) *(connect Claude Desktop, Cursor, or Windsurf using your Apify API token via `@apify/actors-mcp-server`).*
 - **Build Your Own Hardened MCP Servers:** [**MCP Server & AI Agent Guardrail Production Starter Kit (`$29` Starter / `$49` Pro)**](https://havsoul.gumroad.com/l/mcp-production-starter-kit) — 5 Python stdlib & TypeScript ESM `stdio` + Streamable HTTP templates with SSRF DNS-pinning, token-bucket rate limiting, prompt-injection quarantine, and micro-USD budget circuit breakers.
 - **Clip Web Tables & Technical Docs Offline:** [**Web Table & Docs Clipper Pro (`$19` Personal / `$49` Team)**](https://havsoul.gumroad.com/l/web-table-docs-clipper-pro) — 100% client-side Chrome extension (`connect-src 'none'`) exporting HTML tables (`colspan`/`rowspan`) & docs to GFM Markdown, deduplicated JSON, and Excel-safe UTF-8 CSV.
-- **Full Ecosystem Hub:** Explore all 9 MCP servers, 4 Gumroad packs, and 5 zero-upload browser tools at [github.com/allengoldon](https://github.com/allengoldon).
+- **Audit Websites for AI Search (GEO/SEO):** [**AI Search GEO/SEO Agency Delivery Kit (`$29` Solo / `$59` Agency)**](https://havsoul.gumroad.com/l/ai-geo-audit-agency-kit) + free browser [**DevPulse GEO Tools (`llms.txt`, 14 AI Bots `robots.txt` & JSON-LD)**](https://allengoldon.github.io/llms-txt-geo-tools/).
+- **Save 60%+ With the Flagship Bundle:** [**DevPulse All-Access Bundle (`$99` Solo / `$149` Agency Unlimited)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) *(Storefront rollout)* — 4 full B2B engineering kits + Unified Audit Runner + All-10 Live Apify MCP Enterprise Bridge.
+- **Full Ecosystem Hub:** Explore all 13 MCP servers, 9 Gumroad packs (7 live + 2 upcoming), and 7 zero-upload browser tools at [github.com/allengoldon](https://github.com/allengoldon).
