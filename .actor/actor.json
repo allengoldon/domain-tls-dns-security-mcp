@@ -13,5 +13,14 @@
   "storages": {
     "dataset": "./dataset_schema.json"
   },
-  "dockerfile": "../Dockerfile"
+  "dockerfile": "../Dockerfile",
+  "seoTitle": "Domain TLS/SSL, DMARC, SPF & Headers Audit MCP",
+  "seoDescription": "Zero-config domain security MCP auditing TLS certificates, DoH DNS (SPF, DMARC, DKIM, CAA, DNSSEC), and HSTS/CSP security headers with 0-100 posture scoring.",
+  "categories": [
+    "MCP_SERVER",
+    "DEVELOPER_TOOLS",
+    "SEO_TOOLS",
+    "AI"
+  ],
+  "readme": "../README.md"
 }

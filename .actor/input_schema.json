@@ -29,7 +29,8 @@
         "cloudflare",
         "google"
       ],
-      "default": "cloudflare"
+      "default": "cloudflare",
+      "prefill": "cloudflare"
     },
     "dkimSelectors": {
       "title": "DKIM Selectors to Probe",
@@ -103,7 +104,8 @@
       "editor": "number",
       "default": 10,
       "minimum": 2,
-      "maximum": 30
+      "maximum": 30,
+      "prefill": 10
     },
     "maxBudgetCents": {
       "title": "Optional Budget Cap (USD Cents)",
@@ -111,7 +113,8 @@
       "description": "Optional soft budget cap in US cents (e.g., 25 means $0.25). Leave at 0 to inherit Apify platform spending limits.",
       "editor": "number",
       "default": 0,
-      "minimum": 0
+      "minimum": 0,
+      "prefill": 0
     }
   },
   "required": []

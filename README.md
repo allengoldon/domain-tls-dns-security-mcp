@@ -1,10 +1,49 @@
 # Domain TLS/SSL, DNS (SPF/DMARC/CAA) & Security Headers Radar MCP
 
-**Quick Try (Zero-Clone):** `uvx --from git+https://github.com/allengoldon/domain-tls-dns-security-mcp domain-tls-dns-security-mcp --mcp` *(run `--help` for CLI flags, or `pip install git+https://github.com/allengoldon/domain-tls-dns-security-mcp`)*
-
 Pure protocol-level Apify Actor, standalone Python CLI, and **Model Context Protocol (MCP)** stdio server for auditing public domain security posture across **TLS/SSL certificates**, **DNS-over-HTTPS (DoH) email & CA records**, and **HTTP security response headers**.
 
+> **Run 24×7 Hosted or Upgrade Your DevSecOps & Vendor KYB Workflow:**
+> - **Run Hosted on Apify Store / Cloud MCP:** [Apify Store (`devpulse_labs/domain-tls-dns-security-mcp`)](https://apify.com/devpulse_labs/domain-tls-dns-security-mcp) · [One-Click Hosted MCP (`mcp.apify.com`)](https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp) · [GitHub Source](https://github.com/allengoldon/domain-tls-dns-security-mcp)
+> - **Need Audit-Ready White-Label HTML/PDF Reports + 40-Question SOC 2 / KYB Pack?** → [**DevSecOps & Vendor KYB Evidence Pack ($29 Solo / $59 Team)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack)
+> - **Get All 10+ Engineering, GEO, DevSecOps & MCP Kits (Save 60%+):** → [**DevPulse All-Access Bundle ($99 Solo / $149 Team)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle)
+> - **Enforce Automated GitHub CI/CD PR Blocking Gates:** → [**DevPulse AI-Ready PR Gate (GitHub Action)**](https://github.com/allengoldon/devpulse-ai-ready-pr-gate)
+
 Zero web scraping, zero third-party runtime dependencies (Python 3.9+ stdlib only for CLI/MCP), SSRF-hardened DNS-pinned sockets, and deterministic `0–100` security posture scoring with `SECURITY_POSTURE_BRIEF.md`.
+
+---
+
+## Live Sample Output (Real Engine JSON + `SECURITY_POSTURE_BRIEF.md`)
+
+Auditing a domain returns a deterministic `0–100` grade across TLS certificates (`40` pts), DoH email & DNS authentication (`35` pts), and HTTP security headers (`25` pts):
+
+```json
+{
+  "domain": "cloudflare.com",
+  "status": "AUDITED",
+  "security_score": 100,
+  "grade": "A+",
+  "risk_tier": "LOW",
+  "score_breakdown": {"tls": 40, "dns_email": 35, "http_headers": 25, "total": 100},
+  "tls_chain_verified": true,
+  "tls_days_remaining": 84,
+  "tls_version": "TLSv1.3",
+  "tls_cipher_suite": "TLS_AES_256_GCM_SHA384",
+  "spf_policy": "-all",
+  "dmarc_policy": "reject",
+  "dkim_found": true,
+  "caa_present": true,
+  "dnssec_ad": true,
+  "hsts_present": true,
+  "csp_present": true,
+  "top_issue": "No critical security gaps detected"
+}
+```
+
+Sample `SECURITY_POSTURE_BRIEF.md` Summary Matrix:
+
+| Domain | Score | Grade | Risk | TLS Trusted | Cert Days Left | TLS Proto | SPF | DMARC | DKIM | CAA | HSTS | CSP |
+| --- | ---: | :---: | :---: | :---: | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `cloudflare.com` | 100 | A+ | LOW | YES | 84 | TLSv1.3 | -all | reject | YES | YES | YES | YES |
 
 ---
 
@@ -118,12 +157,12 @@ Example MCP client configuration:
 
 ---
 
-## Hosted Cloud MCP & Companion DevPulse Labs Tools
+## Upgrade to Audit-Ready Compliance Reports, CI/CD PR Gates & 24×7 Hosted MCP
 
-- **Run Hosted on Apify Store:** [Apify Actor (`devpulse_labs/domain-tls-dns-security-mcp`)](https://apify.com/devpulse_labs/domain-tls-dns-security-mcp) — Pay-Per-Event pricing with a free tier.
-- **One-Click Hosted MCP Endpoint:** [`https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp`](https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp) *(connect Claude Desktop, Cursor, or Windsurf using your Apify API token via `@apify/actors-mcp-server`).*
-- **Build Your Own Hardened MCP Servers:** [**MCP Server & AI Agent Guardrail Production Starter Kit (`$29` Starter / `$49` Pro)**](https://havsoul.gumroad.com/l/mcp-production-starter-kit) — 5 Python stdlib & TypeScript ESM `stdio` + Streamable HTTP templates with SSRF DNS-pinning, token-bucket rate limiting, prompt-injection quarantine, and micro-USD budget circuit breakers.
-- **Clip Web Tables & Technical Docs Offline:** [**Web Table & Docs Clipper Pro (`$19` Personal / `$49` Team)**](https://havsoul.gumroad.com/l/web-table-docs-clipper-pro) — 100% client-side Chrome extension (`connect-src 'none'`) exporting HTML tables (`colspan`/`rowspan`) & docs to GFM Markdown, deduplicated JSON, and Excel-safe UTF-8 CSV.
-- **Audit Websites for AI Search (GEO/SEO):** [**AI Search GEO/SEO Agency Delivery Kit (`$29` Solo / `$59` Agency)**](https://havsoul.gumroad.com/l/ai-geo-audit-agency-kit) + free browser [**DevPulse GEO Tools (`llms.txt`, 14 AI Bots `robots.txt` & JSON-LD)**](https://allengoldon.github.io/llms-txt-geo-tools/).
-- **Save 60%+ With the Flagship Bundle:** [**DevPulse All-Access Bundle (`$99` Solo / `$149` Agency Unlimited)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) **(`LIVE!`)** — flagship B2B engineering kits + Unified Audit Runner + All-18 Live Apify MCP Enterprise Bridge.
-- **Full Ecosystem Hub:** Explore all 24 MCP servers (18 live on Apify), 13 live Gumroad packs, 16 zero-upload browser suites, 2 live Chrome Web Store extensions, and 1 GitHub Action at [github.com/allengoldon](https://github.com/allengoldon).
+Ready to turn domain TLS, SPF/DMARC, and HTTP security-header findings into customer-ready vendor KYB dossiers, SOC 2 evidence, and automated CI/CD gates?
+
+- **One-Click Audit-Grade White-Label HTML/PDF Reports + 40-Question SOC 2 / KYB Pack:** Grab the [**DevSecOps & Vendor KYB Evidence Pack ($29 Solo / $59 Team)**](https://havsoul.gumroad.com/l/devsecops-evidence-pack) — bundles offline TLS/SPF/DMARC/header & dependency scanners, printable White-Label HTML/PDF compliance dossiers, a 40-question SOC 2 / KYB answer bank, and Apify MCP bridge scripts.
+- **Full 10-in-1 Engineering & Security Toolkit (Save 60%+):** Unlock [**DevPulse All-Access Bundle ($99 Solo / $149 Team)**](https://havsoul.gumroad.com/l/devpulse-all-access-bundle) for complete source code across DevSecOps, AI GEO/SEO, OpsGuard n8n/Make automation packs, and MCP server templates.
+- **Automated GitHub CI/CD PR Blocking Gate:** Enforce CSP/HSTS security headers, OpenAPI diffs, and `llms.txt` checks on every PR with [**DevPulse AI-Ready PR Gate**](https://github.com/allengoldon/devpulse-ai-ready-pr-gate) (`uses: allengoldon/devpulse-ai-ready-pr-gate@v1`).
+- **24×7 Hosted Cloud MCP Monitoring (Pay-Per-Event):** Schedule zero-maintenance domain posture checks on [Apify Store (`devpulse_labs/domain-tls-dns-security-mcp`)](https://apify.com/devpulse_labs/domain-tls-dns-security-mcp) or connect Claude Desktop, Cursor, and Windsurf to [`https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp`](https://mcp.apify.com/?actors=devpulse_labs/domain-tls-dns-security-mcp).
+- **Build Your Own Hardened MCP Servers:** [**MCP Production Starter Kit ($29/$49)**](https://havsoul.gumroad.com/l/mcp-production-starter-kit) — 5 Python stdlib & TypeScript MCP server templates with DNS-pinned SSRF defense and PPE budget circuit breakers.
