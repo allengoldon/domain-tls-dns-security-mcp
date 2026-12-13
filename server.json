@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.allengoldon/domain-tls-dns-security-mcp",
+  "title": "Domain TLS/SSL, DNS (SPF/DMARC/CAA) & Security Headers Radar MCP",
+  "description": "Protocol-level TLS/SSL X.509, DoH DNS (SPF/DMARC/CAA), and security headers auditor.",
+  "version": "0.1.1",
+  "websiteUrl": "https://apify.com/devpulse_labs/domain-tls-dns-security-mcp",
+  "repository": {
+    "url": "https://github.com/allengoldon/domain-tls-dns-security-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com?actors=devpulse_labs/domain-tls-dns-security-mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer <APIFY_TOKEN> from apify.com",
+          "isRequired": true,
+          "isSecret": true,
+          "value": "Bearer {apify_token}",
+          "variables": {
+            "apify_token": {
+              "description": "Apify API token",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
