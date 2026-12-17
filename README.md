@@ -1,4 +1,6 @@
 # Domain TLS/SSL, DNS (SPF/DMARC/CAA) & Security Headers Radar MCP
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-allengoldon-domain-tls-dns-security-mcp-0a8d6816/badge.svg)](https://www.tensorblock.co/mcp/servers/github-allengoldon-domain-tls-dns-security-mcp-0a8d6816)
+
 
 Pure protocol-level Apify Actor, standalone Python CLI, and **Model Context Protocol (MCP)** stdio server for auditing public domain security posture across **TLS/SSL certificates**, **DNS-over-HTTPS (DoH) email & CA records**, and **HTTP security response headers**.
 
