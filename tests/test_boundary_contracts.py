@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
+from src.doh_client import DoHClient
 from src.engine import DomainSecurityEngine
 from src.main import main as cli_main
 from src.mcp_server import DomainSecurityMcpServer
@@ -116,6 +117,27 @@ class TestBoundaryContracts(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "does_not_exist", "arguments": {}}}
         )
         self.assertTrue("error" in unknown_tool or unknown_tool.get("result", {}).get("isError") is True)
+
+    def test_doh_sticky_failover_avoids_repeated_dead_primary_calls(self) -> None:
+        calls: list[str] = []
+
+        def _stub_get(url: str) -> dict[str, Any]:
+            calls.append(url)
+            if "cloudflare-dns.com" in url:
+                raise RuntimeError("Simulated Cloudflare DoH timeout")
+            return {"Status": 0, "AD": True, "Answer": [{"type": 1, "data": "93.184.216.34"}]}
+
+        client = DoHClient(
+            primary_provider="cloudflare",
+            dns_resolver=lambda _h, _p: ["1.1.1.1"],
+            http_get_json=_stub_get,
+        )
+        res = client.probe_domain_dns("example.com", dkim_selectors=("google", "default"))
+        self.assertEqual(res.doh_provider_used, "google")
+        self.assertEqual(res.a_records, ["93.184.216.34"])
+        cf_calls = [u for u in calls if "cloudflare-dns.com" in u]
+        # Primary fails once on warm-up A query, then sticky failover routes all remaining queries straight to google
+        self.assertEqual(len(cf_calls), 1)
 
 
 if __name__ == "__main__":

@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import re
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -145,11 +147,20 @@ class DoHClient:
         self._dns_resolver = dns_resolver
         self._sleep = sleep_fn
         self._http_get_json = http_get_json
+        self._provider_lock = threading.Lock()
+        self._preferred_provider: str = self.primary_provider
 
     def _provider_order(self) -> Tuple[str, ...]:
-        if self.primary_provider == "google":
+        with self._provider_lock:
+            first = self._preferred_provider
+        if first == "google":
             return ("google", "cloudflare")
         return ("cloudflare", "google")
+
+    def _promote_provider(self, provider: str) -> None:
+        if provider in DOH_ENDPOINTS:
+            with self._provider_lock:
+                self._preferred_provider = provider
 
     def _fetch_json(self, url: str) -> Dict[str, Any]:
         safe_url = validate_doh_url(
@@ -199,6 +210,7 @@ class DoHClient:
             url = f"{base}?{query}"
             try:
                 payload = self._fetch_json(url)
+                self._promote_provider(provider)
                 return payload, provider
             except SSRFBlockedError:
                 raise
@@ -232,73 +244,85 @@ class DoHClient:
                     out.append(str(ans["data"]))
             return out
 
-        for rtype in ("A", "AAAA", "MX", "TXT", "CAA"):
-            try:
-                payload, provider = self.query_record(clean_domain, rtype)
-                if provider not in providers_used:
-                    providers_used.append(provider)
-                code = DNS_TYPE_CODES[rtype]
-                values = _extract_answers(payload, code)
-                if rtype == "A":
-                    result.a_records = values
-                elif rtype == "AAAA":
-                    result.aaaa_records = values
-                elif rtype == "MX":
-                    parsed_mx = [m for m in (parse_mx_rdata(v) for v in values) if m is not None]
-                    parsed_mx.sort(key=lambda item: (item["priority"], item["exchange"]))
-                    result.mx_records = parsed_mx
-                elif rtype == "TXT":
-                    parsed_txt = [parse_txt_rdata(v) for v in values if parse_txt_rdata(v)]
-                    result.txt_records = parsed_txt
-                    result.spf_records = [
-                        t for t in parsed_txt if t.lower().startswith("v=spf1")
-                    ]
-                elif rtype == "CAA":
-                    parsed_caa = [c for c in (parse_caa_rdata(v) for v in values) if c is not None]
-                    result.caa_records = parsed_caa
-            except Exception as exc:
-                result.errors.append(f"{rtype} lookup failed: {exc}")
-
-        # DMARC lookup at _dmarc.<domain>
+        # Warm-up primary A lookup first so sticky provider failover settles before fan-out
         try:
-            dmarc_payload, provider = self.query_record(f"_dmarc.{clean_domain}", "TXT")
-            if provider not in providers_used:
-                providers_used.append(provider)
-            raw_dmarc = _extract_answers(dmarc_payload, DNS_TYPE_CODES["TXT"])
-            parsed_dmarc = [parse_txt_rdata(v) for v in raw_dmarc]
-            result.dmarc_records = [
-                t for t in parsed_dmarc if t.lower().startswith("v=dmarc1")
-            ]
+            a_payload, a_provider = self.query_record(clean_domain, "A")
+            if a_provider not in providers_used:
+                providers_used.append(a_provider)
+            result.a_records = _extract_answers(a_payload, DNS_TYPE_CODES["A"])
         except Exception as exc:
-            result.errors.append(f"DMARC lookup failed: {exc}")
+            result.errors.append(f"A lookup failed: {exc}")
 
-        # BIMI lookup at default._bimi.<domain>
-        try:
-            bimi_payload, provider = self.query_record(
-                f"default._bimi.{clean_domain}", "TXT"
-            )
-            if provider not in providers_used:
-                providers_used.append(provider)
-            raw_bimi = _extract_answers(bimi_payload, DNS_TYPE_CODES["TXT"])
-            parsed_bimi = [parse_txt_rdata(v) for v in raw_bimi]
-            result.bimi_records = [
-                t for t in parsed_bimi if t.lower().startswith("v=bimi1")
-            ]
-        except Exception as exc:
-            result.errors.append(f"BIMI lookup failed: {exc}")
-
-        # DKIM selector probes (<selector>._domainkey.<domain>)
+        # Execute remaining independent DNS/email/DKIM queries concurrently (bounded pool)
+        tasks: List[Tuple[str, str, str]] = [
+            ("AAAA", clean_domain, "AAAA"),
+            ("MX", clean_domain, "MX"),
+            ("TXT", clean_domain, "TXT"),
+            ("CAA", clean_domain, "CAA"),
+            ("DMARC", f"_dmarc.{clean_domain}", "TXT"),
+            ("BIMI", f"default._bimi.{clean_domain}", "TXT"),
+        ]
         for selector in list(dkim_selectors)[:10]:
             sel = str(selector).strip().lower()
-            if not sel:
-                continue
-            qname = f"{sel}._domainkey.{clean_domain}"
+            if sel:
+                tasks.append((f"DKIM:{sel}", f"{sel}._domainkey.{clean_domain}", "TXT"))
+
+        def _run_task(task: Tuple[str, str, str]) -> Tuple[str, Optional[Dict[str, Any]], Optional[str], Optional[Exception]]:
+            tag, qname, qtype = task
             try:
-                dkim_payload, provider = self.query_record(qname, "TXT")
-                if provider not in providers_used:
-                    providers_used.append(provider)
-                raw_dkim = _extract_answers(dkim_payload, DNS_TYPE_CODES["TXT"])
-                for item in raw_dkim:
+                payload, prov = self.query_record(qname, qtype)
+                return tag, payload, prov, None
+            except Exception as exc:
+                return tag, None, None, exc
+
+        task_results: Dict[str, Tuple[Optional[Dict[str, Any]], Optional[str], Optional[Exception]]] = {}
+        if self._http_get_json is not None:
+            # Keep deterministic sequential order when unit tests inject an in-memory stub
+            for task in tasks:
+                tag, payload, prov, err = _run_task(task)
+                task_results[tag] = (payload, prov, err)
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                for tag, payload, prov, err in pool.map(_run_task, tasks):
+                    task_results[tag] = (payload, prov, err)
+
+        for tag, qname, qtype in tasks:
+            payload, provider, err = task_results[tag]
+            if err is not None or payload is None:
+                if not tag.startswith("DKIM:"):
+                    result.errors.append(f"{tag} lookup failed: {err}")
+                continue
+            if provider and provider not in providers_used:
+                providers_used.append(provider)
+            values = _extract_answers(payload, DNS_TYPE_CODES[qtype])
+            if tag == "AAAA":
+                result.aaaa_records = values
+            elif tag == "MX":
+                parsed_mx = [m for m in (parse_mx_rdata(v) for v in values) if m is not None]
+                parsed_mx.sort(key=lambda item: (item["priority"], item["exchange"]))
+                result.mx_records = parsed_mx
+            elif tag == "TXT":
+                parsed_txt = [parse_txt_rdata(v) for v in values if parse_txt_rdata(v)]
+                result.txt_records = parsed_txt
+                result.spf_records = [
+                    t for t in parsed_txt if t.lower().startswith("v=spf1")
+                ]
+            elif tag == "CAA":
+                parsed_caa = [c for c in (parse_caa_rdata(v) for v in values) if c is not None]
+                result.caa_records = parsed_caa
+            elif tag == "DMARC":
+                parsed_dmarc = [parse_txt_rdata(v) for v in values]
+                result.dmarc_records = [
+                    t for t in parsed_dmarc if t.lower().startswith("v=dmarc1")
+                ]
+            elif tag == "BIMI":
+                parsed_bimi = [parse_txt_rdata(v) for v in values]
+                result.bimi_records = [
+                    t for t in parsed_bimi if t.lower().startswith("v=bimi1")
+                ]
+            elif tag.startswith("DKIM:"):
+                sel = tag.split(":", 1)[1]
+                for item in values:
                     txt = parse_txt_rdata(item)
                     low = txt.lower()
                     if "v=dkim1" in low or "p=" in low:
@@ -312,9 +336,6 @@ class DoHClient:
                             }
                         )
                         break
-            except Exception:
-                # Non-fatal for individual selector misses
-                continue
 
         result.doh_provider_used = providers_used[0] if providers_used else self.primary_provider
         result.dnssec_ad = bool(ad_flags and all(ad_flags))
